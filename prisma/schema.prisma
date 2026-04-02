@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum PilotoEventTrigger {
+  ON_NEW_GAME
+}
+
+enum PilotoEventScope {
+  GLOBAL
+  NATION
+  BUILDING_TYPE
+}
+
+enum PilotoTargetBuildingType {
+  base
+  farm
+  mine
+  barracks
+}
+
+model User {
+  id                    String               @id @default(cuid())
+  name                  String?
+  email                 String               @unique
+  emailVerified         DateTime?
+  image                 String?
+  password              String?
+  role                  UserRole             @default(USER)
+  accounts              Account[]
+  sessions              Session[]
+  passwordResetTokens   PasswordResetToken[]
+}
+
+/// Eventos configurables del piloto (CRUD en /event-manager).
+model PilotoGameEvent {
+  id                 String                  @id @default(cuid())
+  slug               String                  @unique
+  title              String
+  bodyTemplate       String                  @db.Text
+  effectsSummary     String
+  imageSrc           String?
+  iconKey            String?
+  durationMs         Int
+  startProbability   Float
+  trigger            PilotoEventTrigger
+  once               Boolean
+  isActive           Boolean                 @default(true)
+  scope              PilotoEventScope        @default(NATION)
+  targetBuildingType PilotoTargetBuildingType?
+  modifiers          Json
+  sortOrder          Int                     @default(0)
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+
+  @@map("piloto_game_events")
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}

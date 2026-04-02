@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root {
+  --background: #0a0a0a;
+  --foreground: #f4f4f5;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* View Transitions — transiciones entre rutas (app/template.tsx) */
+:root {
+  --vt-duration-exit: 200ms;
+  --vt-duration-enter: 320ms;
+}
+
+@keyframes vt-page-fade {
+  from {
+    filter: blur(4px);
+    opacity: 0;
+  }
+  to {
+    filter: blur(0);
+    opacity: 1;
+  }
+}
+
+::view-transition-old(.page-fade-out) {
+  animation: var(--vt-duration-exit) ease-in both vt-page-fade reverse;
+}
+
+::view-transition-new(.page-fade-in) {
+  animation: var(--vt-duration-enter) ease-out var(--vt-duration-exit) both
+    vt-page-fade;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+  }
+}
